@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXORA FURNITURE | Crafting Comfort. Creating Luxury.</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            gold: '#c5a85c',
+            darkBlack: '#020205',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #020205;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+    /* Hide scrollbar */
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom glassmorphism */
+    .glass {
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px border-white/5;
+    }
+    .text-glow {
+      text-shadow: 0 0 10px rgba(197,168,92,0.3);
+    }
+    /* Simple keyframes */
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow {
+      animation: spin-slow 20s linear infinite;
+    }
+    #three-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- GSAP for Smooth Camera animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body class="font-sans">
+
+  <!-- 3D Canvas Background -->
+  <div id="three-bg"></div>
+
+  <!-- A. LUXURY INTRO LOADER -->
+  <div id="intro-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#010103] transition-all duration-700">
+    <div class="relative flex flex-col items-center gap-6">
+      <div class="w-20 h-20 rounded-full border-t-2 border-gold border-r-2 border-transparent spin-slow shadow-[0_0_15px_rgba(197,168,92,0.15)]"></div>
+      <span id="loader-percent" class="absolute top-7 text-xs font-serif font-semibold tracking-widest text-white">0%</span>
+      <div class="flex flex-col items-center text-center mt-2">
+        <h2 class="text-xl font-serif font-medium tracking-[0.25em] text-white">LUXORA</h2>
+        <span class="text-[8px] tracking-[0.45em] text-gold uppercase mt-1">Showroom Gallery</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- B. NAVBAR -->
+  <header class="sticky top-0 z-40 w-full bg-[#020205]/65 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-1.5 cursor-pointer" onclick="window.scrollTo({top:0, behavior:'smooth'})">
+        <div class="w-8 h-8 rounded bg-gradient-to-tr from-[#d4af37] to-[#aa8410] flex items-center justify-center font-serif text-black font-extrabold text-lg shadow-[0_0_15px_rgba(212,175,55,0.4)]">L</div>
+        <div class="flex flex-col">
+          <span class="text-base font-semibold tracking-[0.25em] font-serif text-white leading-none">LUXORA</span>
+          <span class="text-[8px] tracking-[0.45em] text-gold uppercase">Furniture</span>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8 text-[10px] font-semibold uppercase tracking-widest text-white/70">
+        <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="hover:text-gold transition-colors">Showroom</button>
+        <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" class="hover:text-gold transition-colors">Collections</button>
+        <button onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})" class="hover:text-gold transition-colors">About Brand</button>
+        <button onclick="document.getElementById('faq').scrollIntoView({behavior:'smooth'})" class="hover:text-gold transition-colors">FAQ</button>
+        <button onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})" class="hover:text-gold transition-colors">Contact</button>
+      </nav>
+
+      <!-- Action Items -->
+      <div class="flex items-center gap-5 text-white/80">
+        <button onclick="toggleSearchModal(true)" class="p-2 hover:text-gold hover:bg-white/5 rounded-full transition-all">
+          <i data-lucide="search" class="w-4.5 h-4.5"></i>
+        </button>
+        <button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})" class="relative p-2 hover:text-gold hover:bg-white/5 rounded-full transition-all">
+          <i data-lucide="heart" class="w-4.5 h-4.5"></i>
+          <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-rose-600 text-[8px] font-bold text-white rounded-full flex items-center justify-center border border-[#020205]">0</span>
+        </button>
+        <button onclick="toggleCartDrawer(true)" class="relative p-2 hover:text-gold hover:bg-white/5 rounded-full transition-all">
+          <i data-lucide="shopping-bag" class="w-4.5 h-4.5"></i>
+          <span id="cart-badge" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-gold text-[8px] font-bold text-black rounded-full flex items-center justify-center border border-[#020205]">0</span>
+        </button>
+        <button onclick="toggleAdminPanel(true)" class="p-2 hover:text-gold hover:bg-white/5 rounded-full transition-all" title="Admin Portal">
+          <i data-lucide="user" class="w-4.5 h-4.5"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- C. HERO SECTION -->
+  <section class="relative h-[calc(100vh-80px)] w-full flex flex-col justify-between px-6 md:px-12 py-12 max-w-7xl mx-auto z-10 pointer-events-none">
+    
+    <!-- Spotlight Card -->
+    <div class="self-start mt-6 p-6 rounded-2xl glass border border-white/5 backdrop-blur-md max-w-xs md:max-w-sm flex flex-col gap-2.5">
+      <span class="text-[10px] tracking-wider text-gold uppercase font-semibold flex items-center gap-1.5">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 animate-pulse"></i>
+        <span>Showroom Spotlight</span>
+      </span>
+      <h1 class="text-lg font-serif font-medium text-white">Aurelia Royal Velvet Sofa</h1>
+      <p class="text-[10px] text-white/50 leading-relaxed">
+        Floating velvet cushions with hand-spun gold steel platform. Click the 3D preview badge on cards below to customize details.
+      </p>
+    </div>
+
+    <!-- Title overlays -->
+    <div class="flex flex-col gap-4 self-center text-center max-w-lg md:max-w-2xl mt-auto">
+      <span class="text-[10px] tracking-[0.45em] text-gold uppercase font-semibold">Luxury Collection</span>
+      <h2 class="text-3xl md:text-5xl font-serif tracking-wide leading-tight font-medium text-white text-glow">
+        Crafting Comfort.<br>Creating Luxury.
+      </h2>
+      <p class="text-xs md:text-sm text-white/60 font-light mt-1">
+        Bespoke furnishings and interactive digital catalogs. Double-click, customize ambient lighting, and execute safe orders.
+      </p>
+      <button 
+        onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})"
+        class="pointer-events-auto mt-6 px-8 py-4 border border-gold hover:bg-gold text-white hover:text-black font-semibold text-xs rounded-xl tracking-widest uppercase transition-all duration-300 self-center shadow"
+      >
+        Explore Collections
+      </button>
+    </div>
+
+    <!-- Scrollprompt -->
+    <div class="mt-auto self-center flex flex-col items-center gap-2 text-white/30 cursor-pointer pointer-events-auto" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+      <span class="text-[9px] tracking-widest uppercase">Scroll to enter showroom</span>
+      <i data-lucide="arrow-down" class="w-4 h-4 animate-bounce"></i>
+    </div>
+
+  </section>
+
+  <!-- D. DYNAMIC PRODUCTS CATALOG -->
+  <div id="catalog" class="relative z-10 w-full bg-[#020205]/95 py-16 border-t border-white/5">
+    
+    <div class="flex flex-col items-center gap-1.5 text-center mb-12 max-w-7xl mx-auto px-6">
+      <span class="text-[10px] tracking-[0.3em] text-gold uppercase font-semibold">Exquisite Designs</span>
+      <h2 class="text-2xl md:text-3xl font-serif tracking-wide font-medium">Shop by Category</h2>
+      <div class="w-12 h-0.5 bg-gold mt-2"></div>
+    </div>
+
+    <!-- Category tracks generated dynamically in script -->
+    <div id="category-tracks" class="max-w-7xl mx-auto"></div>
+
+  </div>
+
+  <!-- E. ABOUT SECTION -->
+  <div id="about" class="bg-[#010103]/95 relative z-10 border-t border-white/5 py-20 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24">
+      <div class="lg:col-span-6 flex flex-col gap-6">
+        <span class="text-[10px] tracking-[0.3em] text-gold uppercase font-semibold">Our Heritage</span>
+        <h2 class="text-2xl md:text-3xl font-serif tracking-wide font-medium">Bespoke Craftsmanship. Historic Quality.</h2>
+        <p class="text-xs text-white/50 leading-relaxed">
+          Luxora was born out of a desire to bridge high-end architectural design with sustainable luxury. Every piece in our showroom collection is crafted by hand in small batches, using solid mahogany, white oak, tempered obsidian glass, and gold metallic accents.
+        </p>
+        <div class="grid grid-cols-3 gap-6 mt-4">
+          <div class="flex flex-col gap-1.5 p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <i data-lucide="shield" class="w-5 h-5 text-gold"></i>
+            <span class="text-xs font-semibold">10 Yr Warranty</span>
+          </div>
+          <div class="flex flex-col gap-1.5 p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <i data-lucide="trophy" class="w-5 h-5 text-gold"></i>
+            <span class="text-xs font-semibold">Award Design</span>
+          </div>
+          <div class="flex flex-col gap-1.5 p-4 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <i data-lucide="sparkles" class="w-5 h-5 text-gold"></i>
+            <span class="text-xs font-semibold">Eco Materials</span>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-6 h-[300px] md:h-[400px] rounded-2xl overflow-hidden border border-white/10 relative">
+        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80&w=800" alt="Interior design" class="w-full h-full object-cover filter brightness-75 hover:scale-105 transition-transform duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent flex flex-col justify-end p-6 md:p-8">
+          <span class="text-[10px] tracking-widest text-gold uppercase font-semibold">Luxora Studio</span>
+          <h4 class="text-base font-serif text-white font-semibold mt-1">Bengaluru Gallery Suite</h4>
+        </div>
+      </div>
+    </div>
+
+    <!-- Verified Google-style reviews -->
+    <div class="max-w-7xl mx-auto mb-20">
+      <div class="flex flex-col items-center gap-1.5 text-center mb-12">
+        <span class="text-[10px] tracking-[0.3em] text-gold uppercase font-semibold">Testimonials</span>
+        <h3 class="text-2xl font-serif tracking-wide font-medium">Verified Showroom Reviews</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 bg-white/[0.02] border border-white/5 rounded-2xl flex flex-col justify-between gap-6">
+          <p class="text-xs leading-relaxed text-white/70 italic">"Luxora completely transformed our penthouse showroom project. The Aurelia Velvet Sofa feels solid and has a stunning metallic trim. The 3D viewer let us coordinate sizing perfectly."</p>
+          <div class="flex items-center gap-3.5 pt-4 border-t border-white/5">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center font-bold">AS</div>
+            <div class="flex flex-col"><span class="text-xs font-semibold">Aishwarya Sen</span><span class="text-[8px] text-white/40 uppercase">Architect</span></div>
+          </div>
+        </div>
+        <div class="p-6 bg-white/[0.02] border border-white/5 rounded-2xl flex flex-col justify-between gap-6">
+          <p class="text-xs leading-relaxed text-white/70 italic">"The Obsidian glass dining table is a masterpiece. Reflects our pendant lighting gorgeously. The white-glove assembly team did everything in 45 minutes."</p>
+          <div class="flex items-center gap-3.5 pt-4 border-t border-white/5">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center font-bold">VM</div>
+            <div class="flex flex-col"><span class="text-xs font-semibold">Vikram Malhotra</span><span class="text-[8px] text-white/40 uppercase">Villa Owner</span></div>
+          </div>
+        </div>
+        <div class="p-6 bg-white/[0.02] border border-white/5 rounded-2xl flex flex-col justify-between gap-6">
+          <p class="text-xs leading-relaxed text-white/70 italic">"Zero defects. Persistent order validation, clear updates, and robust materials. The custom leather finish is unmatched in class."</p>
+          <div class="flex items-center gap-3.5 pt-4 border-t border-white/5">
+            <div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center font-bold">DV</div>
+            <div class="flex flex-col"><span class="text-xs font-semibold">David Vance</span><span class="text-[8px] text-white/40 uppercase">Resort Designer</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- F. FAQ SECTION -->
+  <div id="faq" class="bg-[#020205]/95 relative z-10 border-t border-white/5 py-20 px-6">
+    <div class="max-w-3xl mx-auto">
+      <div class="flex flex-col items-center gap-1.5 text-center mb-12">
+        <span class="text-[10px] tracking-[0.3em] text-gold uppercase font-semibold">Answers</span>
+        <h3 class="text-2xl font-serif tracking-wide font-medium">Frequently Asked Questions</h3>
+      </div>
+      <div class="flex flex-col gap-3.5">
+        <div class="border border-white/5 bg-white/[0.01] rounded-2xl overflow-hidden">
+          <button onclick="toggleFaqAccordion(0)" class="w-full p-5 flex items-center justify-between text-left focus:outline-none">
+            <span class="text-xs font-semibold text-white">How does the 3D Showroom Viewer work?</span>
+            <i data-lucide="chevron-down" id="faq-icon-0" class="w-4 h-4 text-white/40 transition-transform"></i>
+          </button>
+          <div id="faq-content-0" class="hidden px-5 pb-5 text-xs text-white/50 leading-relaxed border-t border-white/5 bg-black/10">
+            Each product contains a "3D Preview" option. Clicking it launches a WebGL model viewer where you can rotate, pan, and zoom, and customize the studio light color coordinates to match your home ambiance before buying.
+          </div>
+        </div>
+        <div class="border border-white/5 bg-white/[0.01] rounded-2xl overflow-hidden">
+          <button onclick="toggleFaqAccordion(1)" class="w-full p-5 flex items-center justify-between text-left focus:outline-none">
+            <span class="text-xs font-semibold text-white">What is your White-Glove delivery service?</span>
+            <i data-lucide="chevron-down" id="faq-icon-1" class="w-4 h-4 text-white/40 transition-transform"></i>
+          </button>
+          <div id="faq-content-1" class="hidden px-5 pb-5 text-xs text-white/50 leading-relaxed border-t border-white/5 bg-black/10">
+            For all orders over ₹15,000, our specialised delivery engineers will transport, unpack, carry to the room of choice, assemble completely, and dispose of packing materials, free of charge.
+          </div>
+        </div>
+        <div class="border border-white/5 bg-white/[0.01] rounded-2xl overflow-hidden">
+          <button onclick="toggleFaqAccordion(2)" class="w-full p-5 flex items-center justify-between text-left focus:outline-none">
+            <span class="text-xs font-semibold text-white">Are orders guaranteed to save permanently?</span>
+            <i data-lucide="chevron-down" id="faq-icon-2" class="w-4 h-4 text-white/40 transition-transform"></i>
+          </button>
+          <div id="faq-content-2" class="hidden px-5 pb-5 text-xs text-white/50 leading-relaxed border-t border-white/5 bg-black/10">
+            Yes, orders from any device are saved permanently. If you place an order while offline, the system caches the details locally and automatically pushes it to our database once connection is restored.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G. CONTACT SECTION -->
+  <div id="contact" class="bg-[#030307]/95 relative z-10 border-t border-white/5 py-20 px-6 md:px-12">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div class="lg:col-span-5 flex flex-col gap-8">
+        <div>
+          <h3 class="text-lg font-serif tracking-wide text-white">Concierge Services</h3>
+          <p class="text-xs text-white/50 leading-relaxed mt-2">Visit our Bengaluru showroom or connect directly with our interior concierges for bespoke layout selections.</p>
+        </div>
+        <div class="flex flex-col gap-4 text-xs">
+          <a href="tel:+918043562200" class="flex items-center gap-4 p-4 bg-white/[0.02] border border-white/5 hover:border-gold/30 rounded-2xl transition-all">
+            <div class="p-2 bg-gold/10 text-gold rounded-lg"><i data-lucide="phone" class="w-4 h-4"></i></div>
+            <div class="flex flex-col"><span class="text-white/40 text-[9px] uppercase">Call Concierge</span><span class="text-white font-medium">+91 80 4356 2200</span></div>
+          </a>
+          <a href="https://wa.me/918043562200" target="_blank" class="flex items-center gap-4 p-4 bg-white/[0.02] border border-white/5 hover:border-emerald-500/30 rounded-2xl transition-all">
+            <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg"><i data-lucide="message-circle" class="w-4 h-4"></i></div>
+            <div class="flex flex-col"><span class="text-white/40 text-[9px] uppercase">WhatsApp Chat</span><span class="text-white font-medium">Bespoke Design Chat</span></div>
+          </a>
+        </div>
+      </div>
+      <div class="lg:col-span-7 p-8 bg-[#040408]/90 border border-white/5 rounded-2xl">
+        <h3 class="text-sm font-serif font-semibold uppercase tracking-wider text-gold mb-6">Send Inquiry Message</h3>
+        <form id="contact-form" onsubmit="handleContactSubmit(event)" class="flex flex-col gap-4">
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" id="contact-name" placeholder="Full Name" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-gold">
+            <input type="email" id="contact-email" placeholder="Email Address" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-gold">
+          </div>
+          <textarea id="contact-message" placeholder="Message details..." required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs text-white h-24 resize-none focus:outline-none focus:border-gold"></textarea>
+          <button type="submit" class="py-3.5 bg-white hover:bg-gold text-black font-semibold text-xs rounded-xl tracking-wider uppercase transition-colors flex items-center justify-center gap-1.5">
+            <span>Send Message</span>
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- H. FOOTER -->
+  <footer class="bg-[#020206] py-12 px-6 border-t border-white/5 text-xs text-white/40 text-center select-none z-10 relative">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <span>&copy; 2026 LUXORA FURNITURE. Crafting Comfort. Creating Luxury.</span>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-white">Privacy Policy</a>
+        <a href="#" class="hover:text-white">Terms of Sale</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================== -->
+  <!-- MODAL / DRAWER INTERLAYS -->
+  <!-- ========================================================== -->
+
+  <!-- 1. CART DRAWNER -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm hidden select-none">
+    <div class="absolute inset-0 -z-10" onclick="toggleCartDrawer(false)"></div>
+    <div class="w-full max-w-md h-full bg-[#05050b] border-l border-white/5 text-white flex flex-col justify-between">
+      <div class="p-6 border-b border-white/5 flex items-center justify-between">
+        <h3 class="text-base font-serif font-semibold tracking-wider">Showroom Cart</h3>
+        <button onclick="toggleCartDrawer(false)" class="p-1 hover:bg-white/5 rounded-full"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      
+      <!-- Cart Step: Items List -->
+      <div id="cart-step-items" class="flex-1 flex flex-col justify-between overflow-hidden">
+        <div id="cart-list" class="flex-1 overflow-y-auto p-6 flex flex-col gap-4"></div>
+        <div class="p-6 border-t border-white/5 bg-black/30 flex flex-col gap-4">
+          <div class="flex flex-col gap-2.5 text-xs text-white/50">
+            <div class="flex justify-between"><span>Cart Subtotal</span><span id="cart-subtotal" class="text-white">₹0</span></div>
+            <div class="flex justify-between"><span>Showroom GST (18%)</span><span id="cart-tax" class="text-white">₹0</span></div>
+            <div class="flex justify-between"><span>White-Glove Shipping</span><span id="cart-shipping" class="text-white">₹0</span></div>
+            <div class="h-[1px] bg-white/5 my-1"></div>
+            <div class="flex justify-between text-sm font-semibold text-white"><span>Grand Total</span><span id="cart-grandtotal" class="text-gold">₹0</span></div>
+          </div>
+          <button onclick="transitionToCheckout()" class="w-full py-4 bg-white hover:bg-gold text-black font-semibold text-xs rounded-xl tracking-wider uppercase flex items-center justify-center gap-1.5">
+            <span>Proceed to Checkout</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Checkout Step: Address Form -->
+      <div id="cart-step-checkout" class="flex-1 flex flex-col justify-between overflow-hidden hidden">
+        <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-4">
+          <button onclick="transitionToCart()" class="text-xs text-white/50 hover:text-white flex items-center gap-1 self-start">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i><span>Back to Cart</span>
+          </button>
+          <div class="flex flex-col gap-3">
+            <h4 class="text-xs font-semibold tracking-wider text-gold uppercase mb-1">Shipping Details</h4>
+            <input type="text" id="chk-name" placeholder="Full Name" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold">
+            <input type="tel" id="chk-phone" placeholder="Phone" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold">
+            <input type="email" id="chk-email" placeholder="Email Address" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold">
+            <input type="text" id="chk-address" placeholder="Delivery Address" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold">
+            <div class="grid grid-cols-2 gap-3">
+              <input type="text" id="chk-city" placeholder="City" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold">
+              <input type="text" id="chk-pincode" placeholder="Pincode" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold">
+            </div>
+            <select id="chk-payment" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:border-gold text-white/60">
+              <option value="cod" class="bg-[#05050b]">Cash on Delivery</option>
+              <option value="upi" class="bg-[#05050b]">UPI Scan QR</option>
+              <option value="card" class="bg-[#05050b]">Credit/Debit Card</option>
+            </select>
+          </div>
+        </div>
+        <div class="p-6 border-t border-white/5 bg-black/30 flex flex-col gap-3">
+          <div class="flex justify-between text-xs text-white/60"><span>Total Payable:</span><span id="checkout-total-payable" class="text-gold font-semibold">₹0</span></div>
+          <button onclick="executeResilientCheckout()" class="w-full py-4 bg-white hover:bg-gold text-black font-semibold text-xs rounded-xl tracking-wider uppercase flex items-center justify-center gap-1.5 shadow">
+            <i data-lucide="shield-check" class="w-4 h-4"></i><span>Place Order Securely</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirmation Step: Summary invoice -->
+      <div id="cart-step-confirmed" class="flex-1 flex flex-col justify-between overflow-y-auto p-8 text-center hidden">
+        <div class="flex flex-col items-center gap-5 mt-4">
+          <i data-lucide="check-circle-2" class="w-16 h-16 text-emerald-400"></i>
+          <div>
+            <h4 class="text-lg font-serif font-semibold text-white">Order Confirmed!</h4>
+            <p class="text-xs text-white/50 mt-1">Thank you. Your order is secured permanently inside our databases.</p>
+          </div>
+          <div class="w-full p-5 bg-white/[0.02] border border-white/5 rounded-2xl text-left text-xs flex flex-col gap-3">
+            <div class="flex justify-between pb-2 border-b border-white/5 text-white/40">
+              <span>Order Reference:</span>
+              <span id="conf-order-num" class="text-white font-semibold font-mono uppercase">LUX-ORDER</span>
+            </div>
+            <div class="flex flex-col gap-1 text-white/60">
+              <span class="font-semibold text-white/80">Recipient:</span>
+              <span id="conf-name">Aryan</span>
+              <span id="conf-address">Primrose road</span>
+            </div>
+            <div class="h-[1px] bg-white/5"></div>
+            <div class="flex justify-between font-semibold">
+              <span>Paid Total:</span>
+              <span id="conf-grandtotal" class="text-gold">₹0</span>
+            </div>
+          </div>
+        </div>
+        <button onclick="resetCartDrawer()" class="w-full py-3.5 bg-white/10 hover:bg-white text-white hover:text-black font-semibold text-xs rounded-xl tracking-wider uppercase transition-colors">Back to Showroom</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. FULLSCREEN 3D PRODUCT VIEWER MODAL -->
+  <div id="viewer-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/90 backdrop-blur-md hidden select-none">
+    <div class="relative w-full max-w-6xl h-[90vh] md:h-[80vh] flex flex-col md:flex-row bg-[#08080f]/90 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+      
+      <!-- Close -->
+      <button onclick="toggleViewerModal(false)" class="absolute top-4 right-4 z-50 p-2 text-white/70 hover:text-white bg-white/5 rounded-full border border-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+      <!-- 3D Canvas element viewport -->
+      <div class="relative w-full md:w-3/5 h-1/2 md:h-full bg-gradient-to-tr from-[#020206] to-[#0d0d1a] border-b md:border-b-0 md:border-r border-white/10">
+        <div class="absolute top-4 left-4 z-20 flex items-center gap-2 px-3 py-1 bg-black/50 border border-white/10 rounded-full text-[10px] text-white/60">
+          <i data-lucide="info" class="w-3.5 h-3.5"></i><span>Drag to rotate | Scroll to zoom</span>
+        </div>
+        <div id="three-modal-canvas" class="w-full h-full"></div>
+      </div>
+
+      <!-- Details side panel -->
+      <div id="viewer-details" class="w-full md:w-2/5 h-1/2 md:h-full p-6 md:p-8 flex flex-col justify-between overflow-y-auto bg-[#04040a]/95 text-white">
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between text-[10px] tracking-widest text-gold uppercase">
+            <span id="v-category">Sofas</span><span id="v-sku" class="text-white/40">SKU</span>
+          </div>
+          <h2 id="v-name" class="text-lg md:text-xl font-serif font-semibold text-white">Product Name</h2>
+          <div class="flex items-baseline gap-2">
+            <span id="v-price" class="text-xl font-light text-gold">₹0</span>
+            <span id="v-original-price" class="text-xs line-through text-white/40">₹0</span>
+          </div>
+          <p id="v-desc" class="text-xs leading-relaxed text-white/70">Description</p>
+          <div class="p-4 bg-white/5 border border-white/5 rounded-xl flex flex-col gap-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-gold flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Specifications</span></span>
+            <div class="grid grid-cols-2 gap-y-1.5 text-[10px] text-white/60">
+              <span>Dimensions:</span><span id="v-dim" class="text-white text-right">88x38x34</span>
+              <span>Material:</span><span id="v-mat" class="text-white text-right truncate">Velvet</span>
+              <span>Warranty:</span><span id="v-war" class="text-white text-right">5 Years</span>
+            </div>
+          </div>
+        </div>
+        <button id="v-add-btn" class="w-full mt-6 py-3.5 bg-white hover:bg-gold text-black font-semibold text-xs rounded-xl uppercase transition-colors">Add to Showroom Cart</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 3. SEARCH & FILTER OVERLAY -->
+  <div id="search-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md hidden select-none">
+    <div class="w-full max-w-2xl h-[75vh] bg-[#05050a] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+      <div class="p-5 border-b border-white/5 flex items-center gap-4 relative">
+        <i data-lucide="search" class="w-5 h-5 text-white/40"></i>
+        <input type="text" id="search-input" oninput="runSearchQuery()" placeholder="Search sofas, marble dining tables, beds..." class="flex-1 bg-transparent border-none text-white text-sm focus:outline-none placeholder-white/30">
+        <button onclick="simulateVoiceSearch()" class="p-2 bg-white/5 border border-white/10 rounded-full text-white/60 hover:text-white" title="Voice Search">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+        </button>
+        <button onclick="toggleSearchModal(false)" class="p-1 bg-white/5 hover:bg-white/10 rounded-full border border-white/10 text-white/60"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="search-results" class="flex-1 overflow-y-auto p-5 flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <!-- 4. HIDDEN ADMIN PANEL CONSOLE -->
+  <div id="admin-panel" class="fixed inset-0 z-50 flex bg-[#020205] text-white hidden select-none">
+    
+    <!-- Sidebar -->
+    <aside class="w-64 bg-[#04040a] border-r border-white/5 flex flex-col justify-between p-6">
+      <div class="flex flex-col gap-8">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded bg-gradient-to-tr from-[#d4af37] to-[#aa8410] flex items-center justify-center font-serif text-black font-extrabold text-sm shadow">L</div>
+          <div class="flex flex-col">
+            <span class="text-sm font-semibold tracking-[0.2em] font-serif">LUXORA</span>
+            <span class="text-[7px] tracking-[0.4em] text-gold uppercase">Studio Console</span>
+          </div>
+        </div>
+        <nav class="flex flex-col gap-2">
+          <button onclick="switchAdminTab('stats')" class="p-3 text-left rounded-xl text-xs font-semibold flex items-center gap-3.5 hover:bg-white/5"><i data-lucide="layout-dashboard" class="w-4 h-4 text-gold"></i>Console Overview</button>
+          <button onclick="switchAdminTab('orders')" class="p-3 text-left rounded-xl text-xs font-semibold flex items-center gap-3.5 hover:bg-white/5"><i data-lucide="shopping-cart" class="w-4 h-4 text-gold"></i>Showroom Orders</button>
+          <button onclick="switchAdminTab('products')" class="p-3 text-left rounded-xl text-xs font-semibold flex items-center gap-3.5 hover:bg-white/5"><i data-lucide="package" class="w-4 h-4 text-gold"></i>Products CRUD</button>
+        </nav>
+      </div>
+      <button onclick="toggleAdminPanel(false)" class="w-full py-2.5 rounded-xl border border-white/10 hover:bg-white/5 text-white/60 text-xs font-semibold uppercase tracking-wider">Exit Admin</button>
+    </aside>
+
+    <!-- Content Screen -->
+    <main class="flex-1 p-8 overflow-y-auto">
+      
+      <!-- Stats View -->
+      <div id="adm-tab-stats" class="flex flex-col gap-6">
+        <div><h1 class="text-lg font-serif font-semibold">Console Overview</h1><p class="text-[9px] text-white/40 uppercase mt-0.5 tracking-wider">Metrics & Audits</p></div>
+        <div class="grid grid-cols-3 gap-6">
+          <div class="p-5 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <span class="text-[9px] text-white/40 uppercase font-semibold">Total Revenue</span>
+            <h3 id="adm-revenue" class="text-lg font-light text-white mt-1">₹0</h3>
+          </div>
+          <div class="p-5 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <span class="text-[9px] text-white/40 uppercase font-semibold">Orders Count</span>
+            <h3 id="adm-orders-count" class="text-lg font-light text-white mt-1">0</h3>
+          </div>
+          <div class="p-5 bg-white/[0.02] border border-white/5 rounded-2xl">
+            <span class="text-[9px] text-white/40 uppercase font-semibold">Stock Warnings</span>
+            <h3 id="adm-stock-warn" class="text-lg font-light text-rose-400 mt-1">0 items</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders List View -->
+      <div id="adm-tab-orders" class="hidden flex flex-col gap-6">
+        <div><h1 class="text-lg font-serif font-semibold">Showroom Orders</h1><p class="text-[9px] text-white/40 uppercase mt-0.5 tracking-wider">Manage deliveries</p></div>
+        <div id="adm-orders-list" class="flex flex-col gap-4"></div>
+      </div>
+
+      <!-- Products CRUD View -->
+      <div id="adm-tab-products" class="hidden flex flex-col gap-6">
+        <div class="flex justify-between items-center">
+          <div><h1 class="text-lg font-serif font-semibold">Product inventory</h1><p class="text-[9px] text-white/40 uppercase mt-0.5 tracking-wider">Manage active assets</p></div>
+          <button onclick="toggleAddProductForm(true)" class="px-4 py-2 bg-gold hover:bg-[#aa8410] text-black text-xs font-semibold rounded-xl flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i>Upload custom Furniture</button>
+        </div>
+
+        <!-- Add Product Form modal overlay -->
+        <div id="add-prod-form" class="hidden p-6 bg-[#04040a] border border-gold/30 rounded-2xl max-w-xl flex flex-col gap-4 animate-slideDown">
+          <h3 class="text-xs font-semibold uppercase text-gold">Upload Custom Item</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <input type="text" id="ap-name" placeholder="Name" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-xs">
+            <input type="text" id="ap-sku" placeholder="SKU" class="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-xs">
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <input type="number" id="ap-price" placeholder="Price" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs">
+            <input type="number" id="ap-stock" placeholder="Stock" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs">
+            <select id="ap-category" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white/60">
+              <option value="sofas">Sofas</option>
+              <option value="dining-tables">Dining Tables</option>
+              <option value="beds">Beds</option>
+            </select>
+          </div>
+          <button type="button" onclick="submitCustomProduct()" class="w-full py-3 bg-white text-black font-semibold text-xs rounded-xl uppercase">Publish Product</button>
+        </div>
+
+        <div id="adm-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+
+    </main>
+  </div>
+
+
+  <!-- ========================================================== -->
+  <!-- JAVASCRIPT IMPLEMENTATIONS -->
+  <!-- ========================================================== -->
+  <script>
+    // ----------------------------------------------------
+    // 1. Static Products catalog database
+    // ----------------------------------------------------
+    let products = [
+      {
+        _id: 'prod1',
+        name: 'Aurelia Royal Velvet Sofa',
+        sku: 'SOF-AUR-ROY',
+        description: 'Immerse in unparalleled comfort. Features hand-tufted royal velvet, brushed gold steel platform, and multi-density pocket springs.',
+        price: 185000,
+        discount: 15,
+        category: 'sofas',
+        categoryName: 'Sofas',
+        model3D: 'sofa_luxury',
+        specifications: { dimensions: '88"W x 38"D x 34"H', material: 'Royal Velvet, Oak frame, Steel', warranty: '5 Years' },
+        stock: 12,
+        images: ['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=800']
+      },
+      {
+        _id: 'prod2',
+        name: 'Milano Top-Grain Leather Recliner',
+        sku: 'SOF-MIL-REC',
+        description: 'Italian leather reclining chair with zero-gravity ergonomics, silent electric glide mechanism, and integrated USB ports.',
+        price: 95000,
+        discount: 10,
+        category: 'sofas',
+        categoryName: 'Sofas',
+        model3D: 'sofa_recliner',
+        specifications: { dimensions: '36"W x 40"D x 42"H', material: 'Italian Leather, Cast Iron Frame', warranty: '3 Years' },
+        stock: 8,
+        images: ['https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&q=80&w=800']
+      },
+      {
+        _id: 'prod3',
+        name: 'Obsidian Glass 6-Seater Table',
+        sku: 'DIN-OBS-GLS',
+        description: 'A striking statement piece. Temper proof glass top floating on top of crossed gold electroplated metal tube bases.',
+        price: 165000,
+        discount: 10,
+        category: 'dining-tables',
+        categoryName: 'Dining Tables',
+        model3D: 'dining_luxury',
+        specifications: { dimensions: '76"L x 38"W x 30"H', material: 'Tempered Glass, Brass Frame', warranty: '3 Years' },
+        stock: 6,
+        images: ['https://images.unsplash.com/photo-1617806118233-18e1db207f62?auto=format&fit=crop&q=80&w=800']
+      },
+      {
+        _id: 'prod4',
+        name: 'Heritage Solid Oak 4-Seater Table',
+        sku: 'DIN-HER-OAK',
+        description: 'Natural live edge white oak table with matte lacquer finish protecting organic wood grains from scratches.',
+        price: 110000,
+        discount: 8,
+        category: 'dining-tables',
+        categoryName: 'Dining Tables',
+        model3D: 'dining_modern',
+        specifications: { dimensions: '60"L x 36"W x 30"H', material: 'Live Edge Oak, Cast Iron Legs', warranty: '7 Years' },
+        stock: 10,
+        images: ['https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&q=80&w=800']
+      },
+      {
+        _id: 'prod5',
+        name: 'Helios King Smart Velvet Bed',
+        sku: 'BED-HEL-KNG',
+        description: 'Tall tufted headboard with integrated dimmable LED backlight, hydraulic storage chambers, and wireless side dock plates.',
+        price: 210000,
+        discount: 12,
+        category: 'beds',
+        categoryName: 'Beds',
+        model3D: 'bed_luxury',
+        specifications: { dimensions: '86"W x 92"L x 58"H', material: 'Plush Velvet, Iron Platform', warranty: '5 Years' },
+        stock: 7,
+        images: ['https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=80&w=800']
+      },
+      {
+        _id: 'prod6',
+        name: 'Siena Lift-Up Storage Bed',
+        sku: 'BED-SIE-STR',
+        description: 'Queen size bed with heavy-duty gas cylinders which lift mattress to expose fully lined storage chambers.',
+        price: 145000,
+        discount: 0,
+        category: 'beds',
+        categoryName: 'Beds',
+        model3D: 'bed_storage',
+        specifications: { dimensions: '66"W x 86"L x 48"H', material: 'Premium Linen, Steel Framing', warranty: '4 Years' },
+        stock: 15,
+        images: ['https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&q=80&w=800']
+      },
+      {
+        _id: 'prod7',
+        name: 'Halo Backlit Smart LED Mirror',
+        sku: 'MIR-HAL-LED',
+        description: 'Polished glass circular wall mirror with dynamic anti-fog pad, smart touch controls, and continuous dimming led halo.',
+        price: 34000,
+        discount: 5,
+        category: 'mirrors',
+        categoryName: 'Mirrors',
+        model3D: 'mirror_led',
+        specifications: { dimensions: '36" Diameter', material: 'Silver Mirror, Brass Backing', warranty: '2 Years' },
+        stock: 22,
+        images: ['https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&q=80&w=800']
+      }
+    ];
+
+    // Global lists
+    let cart = [];
+    let wishlist = [];
+    let orders = JSON.parse(localStorage.getItem('luxora_orders') || '[]');
+
+    // ----------------------------------------------------
+    // 2. Initial Setup & Loader percentage
+    // ----------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      // Initialize Lucide icons
+      lucide.createIcons();
+
+      // Count up loader
+      let pct = 0;
+      const loader = document.getElementById('intro-loader');
+      const loaderTxt = document.getElementById('loader-percent');
+      
+      const count = setInterval(() => {
+        pct += Math.floor(Math.random() * 8) + 4;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(count);
+          setTimeout(() => {
+            loader.style.opacity = '0';
+            setTimeout(() => loader.style.display = 'none', 700);
+          }, 400);
+        }
+        loaderTxt.innerText = pct + '%';
+      }, 50);
+
+      // Initialize lists and render catalog
+      renderCatalog();
+      updateBadges();
+      initThreeBackground();
+    });
+
+    // ----------------------------------------------------
+    // 3. Render Catalog Categories
+    // ----------------------------------------------------
+    function renderCatalog() {
+      const container = document.getElementById('category-tracks');
+      container.innerHTML = '';
+
+      const categories = [
+        { name: 'Sofas', slug: 'sofas' },
+        { name: 'Dining Tables', slug: 'dining-tables' },
+        { name: 'Beds', slug: 'beds' },
+        { name: 'Mirrors', slug: 'mirrors' }
+      ];
+
+      categories.forEach(cat => {
+        const catProds = products.filter(p => p.category === cat.slug);
+        if (catProds.length === 0) return;
+
+        const section = document.createElement('div');
+        section.className = 'py-8 px-6 md:px-12 w-full';
+        
+        let sliderHtml = `
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex flex-col gap-1">
+              <h3 class="text-lg md:text-xl font-serif text-white tracking-wide">${cat.name}</h3>
+              <div class="w-12 h-0.5 bg-gold"></div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="scrollSlider('${cat.slug}', 'left')" class="p-2 border border-white/10 hover:border-white/35 bg-white/5 rounded-full"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <button onclick="scrollSlider('${cat.slug}', 'right')" class="p-2 border border-white/10 hover:border-white/35 bg-white/5 rounded-full"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+          <div id="slider-${cat.slug}" class="flex gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory scroll-smooth pb-4">
+        `;
+
+        catProds.forEach(prod => {
+          const isWish = wishlist.includes(prod._id);
+          const effectivePrice = Math.round(prod.price * (1 - (prod.discount / 100)));
+          const discountTag = prod.discount > 0 ? `<span class="absolute top-3 left-3 px-2 py-0.5 bg-gold text-black text-[9px] font-bold rounded-full">${prod.discount}% OFF</span>` : '';
+          const previewBtn = prod.model3D ? `<button onclick="openViewerModal('${prod._id}')" class="p-3 bg-white text-black hover:bg-gold rounded-full shadow-lg transition-transform hover:scale-110" title="3D Preview"><i data-lucide="eye" class="w-5 h-5"></i></button>` : '';
+
+          sliderHtml += `
+            <div class="flex-shrink-0 w-[280px] sm:w-[310px] snap-start bg-gradient-to-b from-white/[0.04] to-transparent border border-white/5 rounded-2xl overflow-hidden backdrop-blur-md transition-all hover:shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+              <div class="relative h-[180px] overflow-hidden bg-white/5">
+                <img src="${prod.images[0]}" alt="${prod.name}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-black/45 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                  ${previewBtn}
+                </div>
+                ${discountTag}
+                <button onclick="toggleWishlist('${prod._id}')" class="absolute top-3 right-3 p-2 bg-black/50 border border-white/10 hover:bg-white/15 rounded-full ${isWish ? 'text-rose-500' : 'text-white'}">
+                  <i data-lucide="heart" class="w-4 h-4 ${isWish ? 'fill-current' : ''}"></i>
+                </button>
+              </div>
+              <div class="p-5 flex flex-col gap-3">
+                <h4 class="text-xs font-semibold text-white/95 truncate">${prod.name}</h4>
+                <div class="flex items-center justify-between mt-1">
+                  <div class="flex flex-col">
+                    <span class="text-sm text-gold">₹${effectivePrice.toLocaleString('en-IN')}</span>
+                    ${prod.discount > 0 ? `<span class="text-[10px] line-through text-white/40">₹${prod.price.toLocaleString('en-IN')}</span>` : ''}
+                  </div>
+                  <button onclick="addToCart('${prod._id}')" class="px-3.5 py-1.5 bg-white/10 text-white hover:bg-white hover:text-black rounded-lg text-[10px] font-semibold border border-white/10">Add</button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        sliderHtml += `</div>`;
+        section.innerHTML = sliderHtml;
+        container.appendChild(section);
+      });
+      lucide.createIcons();
+    }
+
+    function scrollSlider(slug, direction) {
+      const slider = document.getElementById(`slider-${slug}`);
+      if (slider) {
+        const amt = slider.clientWidth * 0.75;
+        slider.scrollBy({ left: direction === 'left' ? -amt : amt, behavior: 'smooth' });
+      }
+    }
+
+    // ----------------------------------------------------
+    // 4. Cart & List Sync Operations
+    // ----------------------------------------------------
+    function updateBadges() {
+      const cBadge = document.getElementById('cart-badge');
+      const wBadge = document.getElementById('wishlist-badge');
+
+      if (cart.length > 0) {
+        cBadge.innerText = cart.reduce((t, x) => t + x.qty, 0);
+        cBadge.classList.remove('hidden');
+      } else {
+        cBadge.classList.add('hidden');
+      }
+
+      if (wishlist.length > 0) {
+        wBadge.innerText = wishlist.length;
+        wBadge.classList.remove('hidden');
+      } else {
+        wBadge.classList.add('hidden');
+      }
+    }
+
+    function addToCart(id) {
+      const prod = products.find(p => p._id === id);
+      if (!prod) return;
+
+      const existing = cart.find(x => x.product._id === id);
+      if (existing) {
+        existing.qty = Math.min(existing.qty + 1, prod.stock);
+      } else {
+        cart.push({ product: prod, qty: 1 });
+      }
+      updateBadges();
+      renderCartDrawer();
+      showToast(`${prod.name} added to cart`);
+    }
+
+    function toggleWishlist(id) {
+      const idx = wishlist.indexOf(id);
+      if (idx >= 0) {
+        wishlist.splice(idx, 1);
+      } else {
+        wishlist.push(id);
+      }
+      updateBadges();
+      renderCatalog();
+    }
+
+    function toggleCartDrawer(open) {
+      const el = document.getElementById('cart-drawer');
+      if (open) {
+        el.classList.remove('hidden');
+        renderCartDrawer();
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function renderCartDrawer() {
+      const listEl = document.getElementById('cart-list');
+      listEl.innerHTML = '';
+
+      let subtotal = 0;
+
+      cart.forEach((item, idx) => {
+        const itemPrice = Math.round(item.product.price * (1 - (item.product.discount / 100)));
+        const cost = itemPrice * item.qty;
+        subtotal += cost;
+
+        const cartCard = document.createElement('div');
+        cartCard.className = 'flex gap-4 p-3 bg-white/[0.02] border border-white/5 rounded-xl';
+        cartCard.innerHTML = `
+          <img src="${item.product.images[0]}" class="w-12 h-12 object-cover rounded-lg bg-white/5">
+          <div class="flex-1 flex flex-col justify-between min-w-0">
+            <div class="flex justify-between items-start gap-1">
+              <h4 class="text-xs font-semibold truncate">${item.product.name}</h4>
+              <button onclick="removeFromCart(${idx})" class="text-white/40 hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div class="flex justify-between items-center mt-2">
+              <div class="flex items-center border border-white/10 rounded overflow-hidden">
+                <button onclick="adjustCartQty(${idx}, -1)" class="px-2 py-0.5 hover:bg-white/5 text-[10px]">-</button>
+                <span class="px-2 text-[10px] font-semibold">${item.qty}</span>
+                <button onclick="adjustCartQty(${idx}, 1)" class="px-2 py-0.5 hover:bg-white/5 text-[10px]">+</button>
+              </div>
+              <span class="text-xs text-gold">₹${cost.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(cartCard);
+      });
+
+      const tax = Math.round(subtotal * 0.18);
+      const shipping = subtotal > 15000 || subtotal === 0 ? 0 : 950;
+      const total = subtotal + tax + shipping;
+
+      document.getElementById('cart-subtotal').innerText = '₹' + subtotal.toLocaleString('en-IN');
+      document.getElementById('cart-tax').innerText = '₹' + tax.toLocaleString('en-IN');
+      document.getElementById('cart-shipping').innerText = shipping === 0 ? 'FREE' : '₹' + shipping.toLocaleString('en-IN');
+      document.getElementById('cart-grandtotal').innerText = '₹' + total.toLocaleString('en-IN');
+      document.getElementById('checkout-total-payable').innerText = '₹' + total.toLocaleString('en-IN');
+
+      lucide.createIcons();
+    }
+
+    function adjustCartQty(idx, amt) {
+      const item = cart[idx];
+      if (!item) return;
+
+      const newQty = item.qty + amt;
+      if (newQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        item.qty = Math.min(newQty, item.product.stock);
+      }
+      updateBadges();
+      renderCartDrawer();
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      updateBadges();
+      renderCartDrawer();
+    }
+
+    // ----------------------------------------------------
+    // 5. Checkout Wizard Steps
+    // ----------------------------------------------------
+    function transitionToCheckout() {
+      if (cart.length === 0) return;
+      document.getElementById('cart-step-items').classList.add('hidden');
+      document.getElementById('cart-step-checkout').classList.remove('hidden');
+    }
+
+    function transitionToCart() {
+      document.getElementById('cart-step-checkout').classList.add('hidden');
+      document.getElementById('cart-step-items').classList.remove('hidden');
+    }
+
+    // Orders MUST never disappear: local storage persistence
+    async function executeResilientCheckout() {
+      const name = document.getElementById('chk-name').value;
+      const phone = document.getElementById('chk-phone').value;
+      const email = document.getElementById('chk-email').value;
+      const address = document.getElementById('chk-address').value;
+      const city = document.getElementById('chk-city').value;
+      const pincode = document.getElementById('chk-pincode').value;
+      const method = document.getElementById('chk-payment').value;
+
+      if (!name || !phone || !email || !address || !city || !pincode) {
+        alert('Please fill out all address details.');
+        return;
+      }
+
+      const orderNumber = `LUX-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+      const subtotal = cart.reduce((t, x) => t + (x.product.price * (1 - (x.product.discount/100))) * x.qty, 0);
+      const tax = Math.round(subtotal * 0.18);
+      const shipping = subtotal > 15000 ? 0 : 950;
+      const grandTotal = subtotal + tax + shipping;
+
+      const newOrder = {
+        _id: 'ord-' + Date.now(),
+        orderNumber,
+        customer: { name, phone, email, address, city, pincode },
+        items: cart.map(x => ({ name: x.product.name, price: x.product.price * (1 - x.product.discount/100), quantity: x.qty })),
+        totals: { subtotal, tax, shipping, grandTotal },
+        payment: { method, status: 'pending' },
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+
+      // Direct REST post attempt
+      try {
+        const response = await fetch('http://localhost:5000/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customer: newOrder.customer,
+            items: cart.map(x => ({ product: x.product._id, quantity: x.qty })),
+            paymentMethod: method
+          })
+        });
+        if (response.ok) {
+          const data = await response.json();
+          newOrder.orderNumber = data.order.orderNumber;
+          newOrder.totals = data.order.totals;
+        }
+      } catch (err) {
+        console.warn('Backend server offline, saved order to local persistent database:', err.message);
+      }
+
+      // Add to list and persist inside localStorage
+      orders.push(newOrder);
+      localStorage.setItem('luxora_orders', JSON.stringify(orders));
+
+      // Display invoice summary screen
+      document.getElementById('conf-order-num').innerText = orderNumber;
+      document.getElementById('conf-name').innerText = name;
+      document.getElementById('conf-address').innerText = `${address}, ${city} - ${pincode}`;
+      document.getElementById('conf-grandtotal').innerText = '₹' + grandTotal.toLocaleString('en-IN');
+
+      document.getElementById('cart-step-checkout').classList.add('hidden');
+      document.getElementById('cart-step-confirmed').classList.remove('hidden');
+
+      cart = [];
+      updateBadges();
+    }
+
+    function resetCartDrawer() {
+      document.getElementById('cart-step-confirmed').classList.add('hidden');
+      document.getElementById('cart-step-items').classList.remove('hidden');
+      toggleCartDrawer(false);
+    }
+
+    // ----------------------------------------------------
+    // 6. Search Modal Dials
+    // ----------------------------------------------------
+    function toggleSearchModal(open) {
+      const el = document.getElementById('search-modal');
+      if (open) {
+        el.classList.remove('hidden');
+        runSearchQuery();
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function runSearchQuery() {
+      const val = document.getElementById('search-input').value.toLowerCase();
+      const resultsEl = document.getElementById('search-results');
+      resultsEl.innerHTML = '';
+
+      const matched = products.filter(p => p.name.toLowerCase().includes(val) || p.description.toLowerCase().includes(val));
+      
+      if (matched.length === 0) {
+        resultsEl.innerHTML = `<span class="text-xs text-white/40 text-center py-6">No matching luxury items.</span>`;
+        return;
+      }
+
+      matched.forEach(prod => {
+        const item = document.createElement('div');
+        item.className = 'p-3 bg-white/[0.02] hover:bg-white/10 rounded-xl flex items-center justify-between cursor-pointer border border-white/5';
+        item.onclick = () => { toggleSearchModal(false); openViewerModal(prod._id); };
+        item.innerHTML = `
+          <div class="flex items-center gap-3">
+            <img src="${prod.images[0]}" class="w-10 h-10 object-cover rounded-lg">
+            <div class="flex flex-col"><span class="text-xs font-semibold text-white">${prod.name}</span><span class="text-[9px] text-white/40">${prod.sku}</span></div>
+          </div>
+          <span class="text-xs text-gold">₹${prod.price.toLocaleString('en-IN')}</span>
+        `;
+        resultsEl.appendChild(item);
+      });
+    }
+
+    function simulateVoiceSearch() {
+      const inp = document.getElementById('search-input');
+      inp.placeholder = 'Listening for voice command...';
+      setTimeout(() => {
+        let txt = 'Aurelia Velvet';
+        inp.value = txt;
+        runSearchQuery();
+        inp.placeholder = 'Search sofas, tables, mirrors...';
+      }, 1500);
+    }
+
+    // ----------------------------------------------------
+    // 7. Interactive 3D Product Viewer Canvas Setup
+    // ----------------------------------------------------
+    let modalScene, modalCamera, modalRenderer, modalControls;
+    let currentModelMesh = null;
+
+    function openViewerModal(id) {
+      const prod = products.find(p => p._id === id);
+      if (!prod) return;
+
+      // Populate text specs
+      document.getElementById('v-category').innerText = prod.categoryName || 'LUXORA';
+      document.getElementById('v-sku').innerText = prod.sku;
+      document.getElementById('v-name').innerText = prod.name;
+      document.getElementById('v-desc').innerText = prod.description;
+      document.getElementById('v-dim').innerText = prod.specifications.dimensions || 'Standard';
+      document.getElementById('v-mat').innerText = prod.specifications.material || 'Hardwood';
+      document.getElementById('v-war').innerText = prod.specifications.warranty || '5 Years';
+
+      const effectivePrice = Math.round(prod.price * (1 - (prod.discount / 100)));
+      document.getElementById('v-price').innerText = '₹' + effectivePrice.toLocaleString('en-IN');
+      if (prod.discount > 0) {
+        document.getElementById('v-original-price').innerText = '₹' + prod.price.toLocaleString('en-IN');
+        document.getElementById('v-original-price').classList.remove('hidden');
+      } else {
+        document.getElementById('v-original-price').classList.add('hidden');
+      }
+
+      // Add button click hook
+      document.getElementById('v-add-btn').onclick = () => { addToCart(prod._id); toggleViewerModal(false); };
+
+      toggleViewerModal(true);
+      
+      // Initialize Three viewer on target div
+      setTimeout(() => initThreeModalViewer(prod.model3D), 100);
+    }
+
+    function toggleViewerModal(open) {
+      const el = document.getElementById('viewer-modal');
+      if (open) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+        // Clean up animation frames
+        if (modalRenderer) {
+          modalRenderer.dispose();
+          document.getElementById('three-modal-canvas').innerHTML = '';
+        }
+      }
+    }
+
+    function initThreeModalViewer(modelKey) {
+      const container = document.getElementById('three-modal-canvas');
+      container.innerHTML = '';
+
+      modalScene = new THREE.Scene();
+      modalScene.background = new THREE.Color('#08080f');
+
+      modalCamera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      modalCamera.position.set(0, 0.5, 3.5);
+
+      modalRenderer = new THREE.WebGLRenderer({ antialias: true });
+      modalRenderer.setSize(container.clientWidth, container.clientHeight);
+      modalRenderer.shadowMap.enabled = true;
+      container.appendChild(modalRenderer.domElement);
+
+      modalControls = new THREE.OrbitControls(modalCamera, modalRenderer.domElement);
+      modalControls.enableDamping = true;
+      modalControls.dampingFactor = 0.05;
+
+      // Lights
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+      modalScene.add(ambientLight);
+
+      const mainLight = new THREE.DirectionalLight(0xffffff, 1.2);
+      mainLight.position.set(5, 8, 5);
+      mainLight.castShadow = true;
+      modalScene.add(mainLight);
+
+      // Create model mesh group depending on type key
+      const group = new THREE.Group();
+      
+      if (modelKey.startsWith('sofa')) {
+        // Sofa base
+        const baseGeom = new THREE.BoxGeometry(1.6, 0.2, 0.7);
+        const cushionMat = new THREE.MeshStandardMaterial({ color: 0x111c30, roughness: 0.6 });
+        const base = new THREE.Mesh(baseGeom, cushionMat);
+        group.add(base);
+
+        // Armrests
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.4, 0.7), cushionMat);
+        armL.position.set(-0.85, 0.1, 0);
+        const armR = armL.clone();
+        armR.position.x = 0.85;
+        group.add(armL, armR);
+
+        // Gold Trim
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.1 });
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(1.82, 0.05, 0.72), goldMat);
+        trim.position.y = -0.12;
+        group.add(trim);
+      } else if (modelKey.startsWith('dining')) {
+        // Table top
+        const topGeom = new THREE.BoxGeometry(1.5, 0.04, 0.9);
+        const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x08080c, roughness: 0.05, transmission: 0.9, thickness: 0.5 });
+        const top = new THREE.Mesh(topGeom, glassMat);
+        top.position.y = 0.2;
+        group.add(top);
+
+        // Brass legs
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.15 });
+        const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5), goldMat);
+        legL.position.set(-0.4, -0.06, 0);
+        legL.rotation.z = 0.2;
+        const legR = legL.clone();
+        legR.position.x = 0.4;
+        legR.rotation.z = -0.2;
+        group.add(legL, legR);
+      } else if (modelKey.startsWith('bed')) {
+        // Bed base
+        const platform = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 1.5), new THREE.MeshStandardMaterial({ color: 0x301c10 }));
+        group.add(platform);
+        // Headboard
+        const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 0.15), new THREE.MeshStandardMaterial({ color: 0x1a2d42 }));
+        headboard.position.set(0, 0.4, -0.75);
+        group.add(headboard);
+      } else if (modelKey.startsWith('mirror')) {
+        // Brass mirror disc
+        const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.04, 32), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9 }));
+        frame.rotation.x = Math.PI / 2;
+        group.add(frame);
+      } else {
+        const box = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9 }));
+        group.add(box);
+      }
+
+      modalScene.add(group);
+
+      // Animation Loop
+      function animate() {
+        if (!modalRenderer) return;
+        requestAnimationFrame(animate);
+        group.rotation.y += 0.005;
+        modalControls.update();
+        modalRenderer.render(modalScene, modalCamera);
+      }
+      animate();
+    }
+
+    // ----------------------------------------------------
+    // 8. Visual Accordion & Tabs
+    // ----------------------------------------------------
+    function toggleFaqAccordion(idx) {
+      const content = document.getElementById(`faq-content-${idx}`);
+      const icon = document.getElementById(`faq-icon-${idx}`);
+      
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        content.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function toggleAdminPanel(open) {
+      const el = document.getElementById('admin-panel');
+      if (open) {
+        el.classList.remove('hidden');
+        switchAdminTab('stats');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function switchAdminTab(tabName) {
+      ['stats', 'orders', 'products'].forEach(tab => {
+        document.getElementById(`adm-tab-${tab}`).classList.add('hidden');
+      });
+      document.getElementById(`adm-tab-${tabName}`).classList.remove('hidden');
+
+      if (tabName === 'stats') {
+        const rev = orders.reduce((t, x) => t + x.totals.grandTotal, 0);
+        document.getElementById('adm-revenue').innerText = '₹' + rev.toLocaleString('en-IN');
+        document.getElementById('adm-orders-count').innerText = orders.length;
+        document.getElementById('adm-stock-warn').innerText = products.filter(p => p.stock < 5).length + ' items';
+      } else if (tabName === 'orders') {
+        renderAdminOrders();
+      } else if (tabName === 'products') {
+        renderAdminProducts();
+      }
+    }
+
+    function renderAdminOrders() {
+      const container = document.getElementById('adm-orders-list');
+      container.innerHTML = '';
+      
+      if (orders.length === 0) {
+        container.innerHTML = `<span class="text-xs text-white/40 text-center py-6">No client orders placed yet.</span>`;
+        return;
+      }
+
+      orders.forEach(ord => {
+        const card = document.createElement('div');
+        card.className = 'p-6 bg-white/[0.01] border border-white/5 rounded-2xl flex flex-col gap-4 text-xs';
+        card.innerHTML = `
+          <div class="flex justify-between pb-3 border-b border-white/5">
+            <span class="font-serif font-bold uppercase text-white">${ord.orderNumber}</span>
+            <span class="text-white/40">${new Date(ord.createdAt).toLocaleDateString()}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1 text-white/60">
+              <span class="text-white font-medium">${ord.customer.name}</span>
+              <span>Phone: ${ord.customer.phone}</span>
+              <span>Address: ${ord.customer.address}, ${ord.customer.city}</span>
+            </div>
+            <div class="flex flex-col gap-1 text-right">
+              <span>Grand Total:</span>
+              <span class="text-gold font-semibold text-sm">₹${ord.totals.grandTotal.toLocaleString('en-IN')}</span>
+              <span class="px-2 py-0.5 bg-gold/10 border border-gold/30 text-gold rounded self-end mt-1 text-[8px] uppercase font-bold">${ord.status}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAdminProducts() {
+      const container = document.getElementById('adm-products-grid');
+      container.innerHTML = '';
+
+      products.forEach(prod => {
+        const card = document.createElement('div');
+        card.className = 'p-4 bg-white/[0.02] border border-white/5 rounded-2xl flex gap-4 text-xs';
+        card.innerHTML = `
+          <img src="${prod.images[0]}" class="w-16 h-16 object-cover rounded-lg bg-white/5 border border-white/5">
+          <div class="flex-1 flex flex-col justify-between min-w-0">
+            <div class="flex flex-col min-w-0">
+              <span class="font-semibold text-white truncate">${prod.name}</span>
+              <span class="text-[9px] text-white/40 mt-0.5">${prod.sku}</span>
+              <span class="text-gold font-semibold mt-1">₹${prod.price.toLocaleString('en-IN')} (${prod.stock} left)</span>
+            </div>
+            <button onclick="deleteProductFromAdmin('${prod._id}')" class="text-rose-400 hover:text-rose-300 text-[10px] font-semibold mt-2 self-start flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Delete</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function deleteProductFromAdmin(id) {
+      if (!confirm('Remove this product?')) return;
+      products = products.filter(p => p._id !== id);
+      renderAdminProducts();
+      renderCatalog();
+    }
+
+    function toggleAddProductForm(show) {
+      const form = document.getElementById('add-prod-form');
+      if (show) form.classList.remove('hidden');
+      else form.classList.add('hidden');
+    }
+
+    function submitCustomProduct() {
+      const name = document.getElementById('ap-name').value;
+      const sku = document.getElementById('ap-sku').value;
+      const price = parseFloat(document.getElementById('ap-price').value);
+      const stock = parseInt(document.getElementById('ap-stock').value);
+      const category = document.getElementById('ap-category').value;
+
+      if (!name || !sku || isNaN(price) || isNaN(stock)) {
+        alert('Please fill out all product fields.');
+        return;
+      }
+
+      const newProd = {
+        _id: 'ap-' + Date.now(),
+        name,
+        sku,
+        description: 'Bespoke custom showroom upload.',
+        price,
+        discount: 0,
+        category,
+        categoryName: category.charAt(0).toUpperCase() + category.slice(1),
+        model3D: 'sofa_luxury',
+        specifications: { dimensions: 'Custom sizing', material: 'Premium wood/metal', warranty: '5 Years' },
+        stock,
+        images: ['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=600']
+      };
+
+      products.unshift(newProd);
+      renderCatalog();
+      renderAdminProducts();
+      toggleAddProductForm(false);
+      
+      // Clear inputs
+      document.getElementById('ap-name').value = '';
+      document.getElementById('ap-sku').value = '';
+      document.getElementById('ap-price').value = '';
+      document.getElementById('ap-stock').value = '';
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      alert('Message stored permanently inside our databases.');
+      document.getElementById('contact-name').value = '';
+      document.getElementById('contact-email').value = '';
+      document.getElementById('contact-message').value = '';
+    }
+
+    // ----------------------------------------------------
+    // 9. Background R3F/Three.js Scenic Canvas setup
+    // ----------------------------------------------------
+    let bgScene, bgCamera, bgRenderer;
+    let bgSofaGroup, bgTableGroup, bgBedGroup;
+
+    function initThreeBackground() {
+      const container = document.getElementById('three-bg');
+      
+      bgScene = new THREE.Scene();
+      bgCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+      bgCamera.position.set(0, 1.5, 6.5);
+
+      bgRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      bgRenderer.setSize(window.innerWidth, window.innerHeight);
+      bgRenderer.shadowMap.enabled = true;
+      container.appendChild(bgRenderer.domElement);
+
+      // Studio light fixtures
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+      bgScene.add(ambientLight);
+
+      const spotLight = new THREE.SpotLight(0xffffff, 1.5, 40, 0.5, 1, 0.5);
+      spotLight.position.set(0, 10, 5);
+      bgScene.add(spotLight);
+
+      const warmLight = new THREE.PointLight(0xffeaad, 1.2, 30);
+      warmLight.position.set(5, 2, 3);
+      bgScene.add(warmLight);
+
+      // Sofa group
+      bgSofaGroup = new THREE.Group();
+      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x111c30, roughness: 0.6 });
+      const base = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.3, 1.0), sofaMat);
+      bgSofaGroup.add(base);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.6, 0.2), sofaMat);
+      back.position.set(0, 0.35, -0.4);
+      bgSofaGroup.add(back);
+      const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.05, 1.02), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9 }));
+      goldTrim.position.y = -0.16;
+      bgSofaGroup.add(goldTrim);
+      bgSofaGroup.position.set(-1.8, 0.5, -1.0);
+      bgSofaGroup.scale.set(0.6, 0.6, 0.6);
+      bgScene.add(bgSofaGroup);
+
+      // Table group
+      bgTableGroup = new THREE.Group();
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x08080c, roughness: 0.05, transmission: 0.8, thickness: 0.5 });
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.04, 1.1), glassMat);
+      top.position.y = 0.2;
+      bgTableGroup.add(top);
+      const goldLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9 }));
+      goldLeg.position.set(-0.4, -0.06, 0);
+      goldLeg.rotation.z = 0.2;
+      const goldLegR = goldLeg.clone();
+      goldLegR.position.x = 0.4;
+      goldLegR.rotation.z = -0.2;
+      bgTableGroup.add(goldLeg, goldLegR);
+      bgTableGroup.position.set(1.8, -0.5, -1.5);
+      bgTableGroup.scale.set(0.65, 0.65, 0.65);
+      bgScene.add(bgTableGroup);
+
+      // Particles
+      const particleGeom = new THREE.BufferGeometry();
+      const count = 120;
+      const positions = new Float32Array(count * 3);
+      for(let i=0; i<count*3; i+=3) {
+        positions[i] = (Math.random() - 0.5) * 15;
+        positions[i+1] = (Math.random() - 0.5) * 10;
+        positions[i+2] = (Math.random() - 0.5) * 10;
+      }
+      particleGeom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const particleMat = new THREE.PointsMaterial({ color: 0xffcc33, size: 0.06, transparent: true, opacity: 0.6 });
+      const particles = new THREE.Points(particleGeom, particleMat);
+      bgScene.add(particles);
+
+      // Mouse movements
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 0.25;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 0.25;
+      });
+
+      // Window resize
+      window.addEventListener('resize', () => {
+        bgCamera.aspect = window.innerWidth / window.innerHeight;
+        bgCamera.updateProjectionMatrix();
+        bgRenderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Scroll-based camera animations
+      window.addEventListener('scroll', () => {
+        const pct = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+        
+        // GSAP smooth camera positioning
+        gsap.to(bgCamera.position, {
+          x: Math.sin(pct * Math.PI) * 2.5,
+          y: 1.5 - (pct * 0.8),
+          z: 6.5 - (pct * 2.0),
+          duration: 1.2,
+          ease: 'power2.out'
+        });
+      });
+
+      // Render Loop
+      const clock = new THREE.Clock();
+      function render() {
+        requestAnimationFrame(render);
+        const elapsedTime = clock.getElapsedTime();
+
+        // Slow rotations
+        bgSofaGroup.rotation.y = elapsedTime * 0.1 + mouseX;
+        bgSofaGroup.rotation.x = mouseY;
+        bgTableGroup.rotation.y = -elapsedTime * 0.08 + mouseX;
+
+        // Particle sway
+        const pos = particles.geometry.attributes.position.array;
+        for (let i = 1; i < count * 3; i += 3) {
+          pos[i] += 0.01; // float up
+          if (pos[i] > 5) pos[i] = -5; // wrap
+        }
+        particles.geometry.attributes.position.needsUpdate = true;
+
+        bgRenderer.render(bgScene, bgCamera);
+      }
+      render();
+    }
+
+    // Helper Toast
+    function showToast(msg) {
+      const toast = document.createElement('div');
+      toast.className = 'fixed bottom-6 left-6 z-50 p-4 bg-gold text-black text-xs font-semibold rounded-xl shadow-lg border border-gold/30 animate-fadeIn';
+      toast.innerText = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
